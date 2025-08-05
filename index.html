@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MBX Nearby</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <script src="./js/jquery-3.2.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="./js/map.js"></script>
+    <link rel="stylesheet" href="./css/bootstrap.min.css">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">    
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="resultBody custom-resultBody">
+            <img src="./images/mbx-nearby.png" alt="Logo" class="logoImage"
+                style="float: left; margin-right: 50px; margin-bottom: 20px; max-width: 191px; max-height: 79px;">
+            <div class="resultInfo">
+                <div style="padding-top: 5px;">
+                    <strong><small id="locationTitle" class="locationSmall">Rubro/Atividade:</small></strong>
+                    <h4 id="lblEmpresa" class="locationTitle"></h4>
+                    <h5 id="lblLocation"></h5>
+                    <a href="#" id="btnRecargarMapa1" class="recargar-mapa">Atualizar mapa ←</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#" id="btnDownload" class="download">Descarregar Excel ←</a>
+                </div>
+            </div>
+        </div>
+        <div id="areaMsg" style="height: 4vh; background-color: #E8E8E8; padding-top: 10px; font-weight: 400;">
+            <div class="marquee">
+                <p id="scrollingText" style="color: #8A8A8A">
+                    ● O marcador verde representa o seu local de pesquisa.&nbsp;&nbsp;&nbsp;
+                    ● Os marcadores em vermelho representam os pontos de interesse que compartilham o mesmo
+                    setor/atividade.&nbsp;&nbsp;&nbsp;
+                    ● Os marcadores com números representam marcadores agrupados devido à densidade.&nbsp;&nbsp;&nbsp;
+                    ● Amplie o zoom no mapa para visualizar todos os marcadores.&nbsp;&nbsp;&nbsp;
+                    ● Clique no marcador para ser redirecionado à página do local no Google.&nbsp;&nbsp;&nbsp;
+                    ● Clique na lista para ver a rota entre o marcador da sua pesquisa e o local de
+                    interesse.&nbsp;&nbsp;&nbsp;
+                    ● Quando a rota é exibida, o marcador "A" corresponde ao endereço de origem da pesquisa e, no final
+                    da rota, aparece a
+                    letra correspondente na lista à direita (tablet) ou embaixo (smartphone).&nbsp;&nbsp;&nbsp;
+                    ● Clique no botão "Atualizar Mapa" para mostrar todos os marcadores.&nbsp;&nbsp;&nbsp;
+                </p>
+            </div>
+        </div>
+        <div id="map" style="height: 80vh;"></div>
+    </div>
+
+    <div id="omnibox" hidden>
+        <div id="searchbox" role="search" class="searchbox suggestions-shown">
+            <form id="searchbox_form" name="searchNearBy" onsubmit="return nearBySearch()">
+                <input autofocus="autofocus" id="keyword" name="keyword">
+                <select id="radius" name="radius" aria-label="encontrar raio (m)">
+                    <option value="2500" selected>2500</option>
+                </select>
+            </form>
+            <div class="searchbox-searchbtn-container">
+                <button aria-label="procurar" id="searchbox-searchbtn" onclick="nearBySearch()"></button>
+            </div>
+            <select id="planRouteMode" aria-label="Transporte">
+                <option value="DRIVING" selected>Dirigir</option>
+            </select>
+        </div>
+    </div>
+    <div id="getLocation">
+        <div class="btn-getLocation" onClick="getLocation(() => {}, false)" hidden>
+            <i class="material-icons">Está aqui</i>
+        </div>
+    </div>
+
+    <div class="panel panel-success">
+        <div class="panel-heading">
+            <div id="tituloBusqueda"><strong>atividade</strong></div>
+            <small>Clique abaixo para ver o percurso</small>
+            <br>
+            <!-- <a href="#" id="btnRecargarMapa2" style="color: #F6B2AC;">(atualizar mapa)</a> -->
+            <span id="coordenasDestino" hidden></span>
+            <br>
+        </div>
+        <div class="panel-body">
+            <div id="place-list" class="list-group" style="margin-bottom: 0;">
+                <li href="#" class="list-group-item" onClick="placeMarker(place)">Ainda não pesquisado: sem resultados
+                </li>
+            </div>
+        </div>
+    </div>
+
+
+    <style>
+        @keyframes octocat-wave {
+
+            0%,
+            100% {
+                transform: rotate(0)
+            }
+
+            20%,
+            60% {
+                transform: rotate(-25deg)
+            }
+
+            40%,
+            80% {
+                transform: rotate(10deg)
+            }
+        }
+
+        @media (max-width:500px) {
+            .github-corner:hover .octo-arm {
+                animation: none
+            }
+
+            .github-corner .octo-arm {
+                animation: octocat-wave 560ms ease-in-out
+            }
+        }
+    </style>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/@googlemaps/markerclusterer/dist/index.min.js"></script>
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBYCxGWteJVvQ2ii0GJsQqKCa_ONgJ65-U&libraries=places&callback=initMap"
+        async defer></script>
+</body>
+
+</html>
